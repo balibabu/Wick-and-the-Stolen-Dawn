@@ -49,6 +49,8 @@ const TILE_KINDS := {
 const MASK_SOLID := "#I<>"
 
 const DARK_TINT := Color(0.2, 0.22, 0.42)
+const LOOK_AHEAD := 48.0
+const EDGE_PAD := 16.0
 
 
 static func normalize_rows(rows: Array) -> Array:
@@ -64,7 +66,7 @@ static func normalize_rows(rows: Array) -> Array:
 	return result
 
 
-static func build(level: Node2D, data: Dictionary) -> Dictionary:
+static func build(level: Node2D, data: Dictionary, inset := 0.0) -> Dictionary:
 	var grid := normalize_rows(data.rows)
 	var h := grid.size()
 	var w := String(grid[0]).length()
@@ -84,6 +86,7 @@ static func build(level: Node2D, data: Dictionary) -> Dictionary:
 		"spawn": Vector2(TILE * 3, 0),
 		"boss": null,
 		"beacon": null,
+		"inset": inset,
 	}
 	var braziers := []
 	var targets := []
@@ -289,8 +292,8 @@ static func _scatter_decor(decor: TileMapLayer, grid: Array, w: int, h: int, rng
 
 
 static func apply_camera_limits(camera: Camera2D, result: Dictionary) -> void:
-	camera.limit_left = 0
-	camera.limit_right = result.width
+	camera.limit_left = -int(result.inset)
+	camera.limit_right = result.width + int(result.inset)
 	camera.limit_top = 0
 	camera.limit_bottom = result.height
 
@@ -306,6 +309,8 @@ static func _setup_kill_zone(level: Node2D, result: Dictionary) -> void:
 static func _setup_background(level: Node2D, data: Dictionary, result: Dictionary) -> void:
 	var world := int(data.world)
 	level.get_node("SkyLayer/SkyRect").texture = load("res://assets/backgrounds/w%d_sky.png" % world)
+	var view: Vector2 = level.get_viewport().get_visible_rect().size
+	var pad: float = result.inset + LOOK_AHEAD
 	var layers := {"Far": [0.2, 0.1], "Mid": [0.45, 0.25], "Near": [0.7, 0.45]}
 	for layer_name in layers:
 		var parallax: Parallax2D = level.get_node(layer_name)
@@ -313,7 +318,13 @@ static func _setup_background(level: Node2D, data: Dictionary, result: Dictionar
 		sprite.texture = load("res://assets/backgrounds/w%d_%s.png" % [world, layer_name.to_lower()])
 		sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		sprite.region_enabled = true
-		parallax.scroll_scale = Vector2(layers[layer_name][0], layers[layer_name][1])
-		sprite.region_rect = Rect2(0, 0, 640 + (result.width - 640) * layers[layer_name][0] + 64, 360 + (result.height - 360) * layers[layer_name][1] + 64)
+		var scale := Vector2(layers[layer_name][0], layers[layer_name][1])
+		parallax.scroll_scale = scale
+		var from_x := -pad * scale.x
+		var to_x: float = (float(result.width) + pad - view.x) * scale.x + view.x
+		var tex_height: float = sprite.texture.get_height()
+		sprite.position = Vector2(from_x, 0)
+		sprite.scale = Vector2(1, (view.y + maxf(result.height - view.y, 0.0) * scale.y) / tex_height)
+		sprite.region_rect = Rect2(0, 0, maxf(to_x - from_x, view.x + EDGE_PAD), tex_height)
 	var shade: CanvasModulate = level.get_node("Shade")
 	shade.color = DARK_TINT if data.dark else Color.WHITE

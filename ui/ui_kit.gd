@@ -41,7 +41,7 @@ static func attach_click_sfx(root: Node) -> void:
 
 
 static func is_mobile() -> bool:
-	return OS.has_feature("mobile") or DisplayServer.get_name() == "Android"
+	return OS.has_feature("mobile") or DisplayServer.get_name() == "Android" or OS.get_environment("WICK_MOBILE") == "1"
 
 
 static func load_texture(path: String) -> Texture2D:

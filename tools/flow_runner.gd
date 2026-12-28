@@ -26,9 +26,29 @@ func _run() -> void:
 			await _shot("10_" + info.id)
 		print("FLOW DONE")
 		return
+	if OS.get_environment("FLOW_MOBILE") == "1":
+		DisplayServer.window_set_size(Vector2i(1920, 864))
+		await _wait(0.5)
+		for id in ["1-1", "2-1", "2-7", "4-1"]:
+			GameManager.start_level(id)
+			await _wait(1.5)
+			await _shot("60_mobile_start_" + id)
+			var level := get_tree().current_scene
+			var player: Node2D = level.get("player")
+			var cam: Camera2D = level.get("camera")
+			print(id, " view=", get_viewport().get_visible_rect().size, " player=", player.global_position, " cam=", cam.get_screen_center_position())
+		print("FLOW DONE")
+		return
 	SceneChanger.change_scene("res://ui/title.tscn")
 	await _wait(1.2)
 	await _shot("01_title")
+	_press("Menu/Guide")
+	await _wait(0.5)
+	await _shot("01b_guide")
+	var guide: Control = get_tree().current_scene.get_node_or_null("GuidePanel")
+	if guide:
+		guide.close_guide()
+	await _wait(0.2)
 	_press("Menu/Play")
 	await _wait(1.2)
 	print("after play: ", get_tree().current_scene.scene_file_path)

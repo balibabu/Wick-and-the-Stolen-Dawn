@@ -10,6 +10,7 @@ const STAR_TOTAL := 120
 @onready var _close: Button = $SettingsPopup/Center/Panel/VBox/Close
 @onready var _play: Button = $Menu/Play
 @onready var _wick: AnimatedSprite2D = $WickSlot/Wick
+@onready var _guide: Control = $GuidePanel
 
 var _starting := false
 
@@ -25,6 +26,8 @@ func _ready() -> void:
 	$Totals/Fireflies/Icon.texture = SpriteLib.hud_icon("firefly")
 	_refresh_totals()
 	_play.pressed.connect(_on_play)
+	$Menu/Guide.pressed.connect(_on_guide)
+	_guide.closed.connect(_close_guide)
 	$Menu/Settings.pressed.connect(_on_settings)
 	$Menu/Quit.pressed.connect(get_tree().quit)
 	_close.pressed.connect(_close_settings)
@@ -38,6 +41,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _guide.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_guide.close_guide()
+		return
 	if _settings.visible:
 		if event.is_action_pressed("ui_cancel"):
 			_close_settings()
@@ -77,6 +84,14 @@ func _on_settings() -> void:
 	_refresh_settings()
 	_settings.visible = true
 	_close.grab_focus()
+
+
+func _on_guide() -> void:
+	_guide.open()
+
+
+func _close_guide() -> void:
+	_play.grab_focus()
 
 
 func _close_settings() -> void:

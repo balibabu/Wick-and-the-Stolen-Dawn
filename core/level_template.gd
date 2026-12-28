@@ -3,11 +3,13 @@ extends Node2D
 const PLAYER_SCENE := "res://actors/player/player.tscn"
 const HUD_SCENE := "res://ui/hud.tscn"
 const TOUCH_SCENE := "res://ui/touch_controls.tscn"
+const HINT_SCENE := "res://ui/hint_banner.tscn"
 const PAUSE_SCENE := "res://ui/pause_menu.tscn"
 const RESULTS_SCENE := "res://ui/results.tscn"
 const LEVEL_SELECT_SCENE := "res://ui/level_select.tscn"
 
 const COMPLETE_DELAY := 1.8
+const SIDE_INSET := 160.0
 
 @export var level_id := ""
 
@@ -28,7 +30,7 @@ func _ready() -> void:
 		info = GameManager.level_info(GameManager.current_level_id)
 	level_id = info.id
 	GameManager.current_level_id = level_id
-	_built = LevelBuilder.build(self, info)
+	_built = LevelBuilder.build(self, info, SIDE_INSET if UIKit.is_mobile() else 0.0)
 	_spawn = _built.spawn
 	boss = _built.boss
 	_spawn_player()
@@ -66,6 +68,11 @@ func _spawn_ui() -> void:
 	add_child(hud)
 	hud.bind(player)
 	add_child(load(TOUCH_SCENE).instantiate())
+	var hints: Array = Mechanics.introduced_in(info)
+	if not hints.is_empty():
+		var banner: CanvasLayer = load(HINT_SCENE).instantiate()
+		add_child(banner)
+		banner.show_hints(hints, int(info.world))
 	pause_menu = load(PAUSE_SCENE).instantiate()
 	add_child(pause_menu)
 	pause_menu.restart_requested.connect(_on_restart_requested)

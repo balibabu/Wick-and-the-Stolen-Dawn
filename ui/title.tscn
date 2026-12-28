@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/title.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/how_to_play.tscn" id="2"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -72,15 +73,20 @@ scale = Vector2(3, 3)
 layout_mode = 1
 anchors_preset = 0
 offset_left = 380.0
-offset_top = 150.0
+offset_top = 136.0
 offset_right = 520.0
-offset_bottom = 290.0
+offset_bottom = 310.0
 theme_override_constants/separation = 10
 
 [node name="Play" type="Button" parent="Menu"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 34)
 text = "Play"
+
+[node name="Guide" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+text = "How to Play"
 
 [node name="Settings" type="Button" parent="Menu"]
 layout_mode = 2
@@ -212,3 +218,6 @@ layout_mode = 2
 layout_mode = 2
 custom_minimum_size = Vector2(0, 32)
 text = "Close"
+
+[node name="GuidePanel" parent="." instance=ExtResource("2")]
+layout_mode = 1
