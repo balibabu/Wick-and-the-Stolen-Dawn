@@ -1,0 +1,72 @@
+# Wick and the Stolen Dawn
+
+A 2D adventure platformer for Android (also runs on PC), built with Godot 4.7 (Compatibility renderer).
+Wick, a young lamplighter carrying the last lit lantern, crosses five lands and relights their beacons to bring morning back.
+
+5 worlds × 8 levels (7 normal + 1 boss), one-button **Flash** mechanic (stuns enemies, makes moon platforms solid, lights braziers), star shards, fireflies, checkpoints, saving.
+
+## Running
+
+### PC (keyboard)
+
+| Action | Keys |
+| --- | --- |
+| Move | A / D or ← / → |
+| Jump | Space / W / ↑ (release early for a short hop) |
+| Flash | F / X / Shift |
+| Pause | Esc / P |
+
+```bash
+~/.local/bin/godot --path .
+```
+
+### Android
+
+Export templates for Godot 4.7.2 and an Android SDK with a debug keystore must be configured in *Editor → Editor Settings → Export → Android*.
+
+```bash
+godot --headless --path . --export-debug "Android" build/wick-and-the-stolen-dawn.apk
+adb install build/wick-and-the-stolen-dawn.apk
+```
+
+The game is landscape (sensor landscape), uses `TouchScreenButton` controls (left/right bottom-left with pass-by press, jump bottom-right, flash beside it, pause top-right) and saves progress to `user://wick_save.cfg`.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `autoload/` | `GameManager` (progress, save, run state), `SceneChanger` (fades), `AudioManager` (SFX pool + music) |
+| `core/` | `SpriteLib` (SpriteFrames from the sheets), `TileSetFactory`, `LevelBuilder` (ASCII maps → tiles/entities), `LevelTemplate` scene + controller, `levels/w1–w5.gd` (all 40 maps) |
+| `actors/player/` | Wick: movement, health, lantern light, Flash, Hurtbox/FlashArea, camera, lantern light |
+| `actors/enemies/` | Gloomling, Thornback, Moth, Spitter, spit blob, the Umbra boss |
+| `objects/` | Pickups, checkpoint, brazier, gate, mushroom, spikes, moon platform, beacon, platforms, hazards, wind |
+| `ui/` | Title, world map, level select, HUD, pause, results, touch controls, `ui_kit.gd` styles |
+| `levels/<id>.tscn` | One inherited scene per level (just sets `level_id`) |
+| `assets/` | Starter sprite sheets (`sprites/`, `ui_sprites/`), generated tiles, backgrounds, audio |
+| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn` |
+| `docs/` | `architecture.md` (contracts), `level_legend.md` (map format + design rules) |
+
+## Authoring levels
+
+Levels are ASCII maps, one character per 32 px tile — see `docs/level_legend.md`. Edit `core/levels/w<n>.gd` and validate:
+
+```bash
+godot --headless --path . -s tools/validate_levels.gd
+```
+
+## Regenerating art and audio
+
+```bash
+python3 tools/gen_art.py
+python3 tools/gen_audio.py
+godot --headless --path . --import
+```
+
+## Automated checks
+
+```bash
+godot --headless --path . res://tools/smoke_test.tscn
+DISPLAY=:99 godot --path . res://tools/flow_test.tscn
+```
+
+The flow test drives the real game (title → map → level select → levels → pause → results) and writes screenshots to `/tmp/wick_shots`.

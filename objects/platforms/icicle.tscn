@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://objects/platforms/icicle.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(10, 20)
+
+[sub_resource type="RectangleShape2D" id="Trigger"]
+size = Vector2(40, 64)
+
+[sub_resource type="RectangleShape2D" id="Hazard"]
+size = Vector2(12, 24)
+
+[node name="Icicle" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1")
+
+[node name="Art" type="Node2D" parent="."]
+
+[node name="Ice" type="Polygon2D" parent="Art"]
+color = Color(0.78, 0.9, 1, 0.95)
+polygon = PackedVector2Array(-6, -16, 6, -16, 0, 8)
+
+[node name="Core" type="Polygon2D" parent="Art"]
+color = Color(1, 1, 1, 0.7)
+polygon = PackedVector2Array(-2, -13, 1, -13, 0, -3)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("Body")
+
+[node name="Trigger" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Trigger"]
+position = Vector2(0, 44)
+shape = SubResource("Trigger")
+
+[node name="Hazard" type="Area2D" parent="." groups=["hazard"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Hazard"]
+position = Vector2(0, -4)
+shape = SubResource("Hazard")

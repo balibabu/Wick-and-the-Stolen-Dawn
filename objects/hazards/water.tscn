@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://objects/hazards/water.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(32, 32)
+
+[node name="Water" type="Area2D" groups=["respawn_hazard"]]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape")

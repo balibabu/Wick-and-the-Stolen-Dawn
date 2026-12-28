@@ -1,0 +1,56 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://core/level_template.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(640, 64)
+
+[node name="LevelTemplate" type="Node2D"]
+script = ExtResource("1")
+
+[node name="SkyLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="SkyRect" type="TextureRect" parent="SkyLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 6
+
+[node name="Far" type="Parallax2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Far"]
+centered = false
+
+[node name="Mid" type="Parallax2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Mid"]
+centered = false
+
+[node name="Near" type="Parallax2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Near"]
+centered = false
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Ground" type="TileMapLayer" parent="World"]
+
+[node name="Decor" type="TileMapLayer" parent="World"]
+
+[node name="Hazards" type="Node2D" parent="World"]
+
+[node name="Entities" type="Node2D" parent="World"]
+
+[node name="SpawnPoint" type="Marker2D" parent="World"]
+
+[node name="KillZone" type="Area2D" parent="World" groups=["respawn_hazard"]]
+collision_layer = 16
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="World/KillZone"]
+shape = SubResource("Shape")
+
+[node name="Shade" type="CanvasModulate" parent="."]

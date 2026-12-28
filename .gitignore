@@ -1,0 +1,7 @@
+.godot/
+/android/
+build/
+*.apk
+*.idsig
+__pycache__/
+*.pyc

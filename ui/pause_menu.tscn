@@ -1,0 +1,88 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="1"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 2
+layer = 20
+visible = false
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 0)
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.7686, 0.4157, 1)
+theme_override_font_sizes/font_size = 20
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "Restart"
+
+[node name="LevelSelect" type="Button" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "Level select"
+
+[node name="MusicRow" type="HBoxContainer" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Root/Center/Panel/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text = "Music"
+
+[node name="Music" type="CheckButton" parent="Root/Center/Panel/VBox/MusicRow"]
+layout_mode = 2
+
+[node name="SoundRow" type="HBoxContainer" parent="Root/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Root/Center/Panel/VBox/SoundRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text = "Sound"
+
+[node name="Sound" type="CheckButton" parent="Root/Center/Panel/VBox/SoundRow"]
+layout_mode = 2
