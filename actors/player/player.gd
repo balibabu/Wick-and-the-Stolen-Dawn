@@ -33,7 +33,8 @@ const FLASH_COST := 25.0
 const FLASH_COOLDOWN := 0.8
 const REFILL_RATE := 5.0
 const FLASH_ANIM_TIME := 0.28
-const STOMP_TOLERANCE := 8.0
+const FEET := 16.0
+const STOMP_TOLERANCE := 10.0
 const LOOK_AHEAD := 48.0
 
 var hearts := 3
@@ -55,6 +56,7 @@ var _cooldown := 0.0
 var _lock := 0.0
 var _inv_time := 0.0
 var _flash_time := 0.0
+var _prev_feet := 0.0
 var _was_on_floor := false
 var _wind := Vector2.ZERO
 
@@ -138,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	if extra.y < 0.0:
 		velocity.y = minf(velocity.y, extra.y)
 		extra.y = 0.0
+	_prev_feet = global_position.y + FEET
 	move_and_slide()
 	if extra != Vector2.ZERO:
 		global_position += extra * delta
@@ -270,7 +273,8 @@ func _check_hurtbox() -> void:
 
 
 func can_stomp(target_y: float) -> bool:
-	return velocity.y > 0.0 and global_position.y + 16.0 <= target_y + STOMP_TOLERANCE
+	var limit := target_y + STOMP_TOLERANCE
+	return _prev_feet <= limit or global_position.y + FEET <= limit
 
 
 func bounce(speed: float) -> void:

@@ -8,6 +8,8 @@ const JUMP_FAR := 3
 const JUMP_GAP := 4
 const MUSHROOM_UP := 4
 const MUSHROOM_FAR := 4
+const MOTH_UP := 5
+const MOTH_FAR := 3
 const LIFT_UP := 8
 
 var errors := 0
@@ -92,24 +94,46 @@ func _reach(info: Dictionary, rows: Array, tag: String) -> void:
 			for dy in range(0, 3):
 				reachable_cells[Vector2i(cell.x + dx, cell.y + dy)] = true
 		reachable_cells[cell + Vector2i(0, -1)] = true
+	var lost_fireflies := []
 	for y in h:
 		for x in w:
 			var ch := String(rows[y])[x]
 			if ch == "B" and not visited.has(Vector2i(x, y)) and not visited.has(Vector2i(x - 1, y)) and not visited.has(Vector2i(x + 1, y)):
 				_check(false, tag, "beacon at (%d,%d) is not reachable" % [x, y])
-			elif ch == "*" and not _touchable(visited, Vector2i(x, y)):
-				_warn(tag, "shard at (%d,%d) looks unreachable" % [x, y])
-			elif ch == "C" and not _touchable(visited, Vector2i(x, y)):
-				_warn(tag, "checkpoint at (%d,%d) looks unreachable" % [x, y])
+			elif ch in ["*", "C", "K", "H"] and not _touchable(rows, visited, Vector2i(x, y)):
+				if ch == "K":
+					_check(false, tag, "key at (%d,%d) is not reachable" % [x, y])
+				else:
+					_warn(tag, "%s at (%d,%d) looks unreachable" % [{"*": "shard", "C": "checkpoint", "H": "heart"}[ch], x, y])
+			elif ch == "f" and not _touchable(rows, visited, Vector2i(x, y), 2):
+				lost_fireflies.append("(%d,%d)" % [x, y])
+	if not lost_fireflies.is_empty():
+		_warn(tag, "fireflies look unreachable: %s" % ", ".join(lost_fireflies))
 	if visited.size() < w:
 		_warn(tag, "only %d standing cells reachable (map width %d)" % [visited.size(), w])
 
 
-func _touchable(visited: Dictionary, cell: Vector2i) -> bool:
-	for dx in range(-1, 2):
+func _touchable(rows: Array, visited: Dictionary, cell: Vector2i, reach := 1) -> bool:
+	for dx in range(-reach, reach + 1):
 		for dy in range(-1, 3):
 			if visited.has(cell + Vector2i(dx, dy)):
 				return true
+	for dx in range(-2, 3):
+		for dy in range(3, 9):
+			var stand := cell + Vector2i(dx, dy)
+			if not visited.has(stand):
+				continue
+			if _bounce_between(rows, cell, stand):
+				return true
+	return false
+
+
+func _bounce_between(rows: Array, cell: Vector2i, stand: Vector2i) -> bool:
+	if _at(rows, stand.x, stand.y + 1) == "x" and stand.y - cell.y <= 6:
+		return true
+	for y in range(cell.y, stand.y):
+		if _at(rows, cell.x, y) == "h" or _at(rows, stand.x, y) == "h":
+			return true
 	return false
 
 
@@ -130,6 +154,9 @@ func _neighbours(rows: Array, cell: Vector2i, w: int, h: int) -> Array[Vector2i]
 	if _at(rows, cell.x, cell.y + 1) == "x":
 		max_up = MUSHROOM_UP
 		max_far = MUSHROOM_FAR
+	elif _moth_above(rows, cell):
+		max_up = MOTH_UP
+		max_far = MOTH_FAR
 	var lift := 0
 	if _at(rows, cell.x, cell.y) == "Y":
 		lift = LIFT_UP
@@ -157,6 +184,14 @@ func _neighbours(rows: Array, cell: Vector2i, w: int, h: int) -> Array[Vector2i]
 				if _is_standing(rows, side, h):
 					result.append(side)
 	return result
+
+
+func _moth_above(rows: Array, cell: Vector2i) -> bool:
+	for dx in [-1, 0, 1]:
+		for dy in range(1, 4):
+			if _at(rows, cell.x + dx, cell.y - dy) == "h":
+				return true
+	return false
 
 
 func _jump_path_clear(rows: Array, from: Vector2i, to: Vector2i) -> bool:
