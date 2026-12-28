@@ -118,10 +118,9 @@ def w2_near(rng):
     for cx, ln, wd in ((10, 22, 16), (48, 12, 9), (90, 30, 20), (150, 16, 12), (198, 26, 18), (250, 10, 8), (290, 28, 19)):
         stal(L, cx, 0, ln, wd, rock, light)
     L.rect(0, 0, LW - 1, 8, rock)
-    for x in (60, 175, 262):
-        L.line([(x, 20), (x, 44)], alpha(hx("A0E9FF"), 120))
-        L.line([(x, 50), (x, 78)], alpha(hx("A0E9FF"), 90))
-        L.px(x, 80, hx("A0E9FF"))
+    for x, y in ((60, 24), (175, 32), (262, 20), (120, 60), (230, 58)):
+        L.line([(x, y), (x, y + 6)], alpha(hx("A0E9FF"), 110))
+        L.px(x, y + 12, hx("A0E9FF"))
     wv = [(4, 4, 0.3), (3, 11, 2.2)]
     ridge_poly(L, 162, wv, rock)
     for cx in (30, 120, 210, 300):
@@ -347,4 +346,3 @@ def compose(world, offset=0):
     base.alpha_composite(mid(rng), (offset, 0))
     base.alpha_composite(near(rng))
     return base
-

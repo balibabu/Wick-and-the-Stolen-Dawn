@@ -309,7 +309,8 @@ static func _setup_kill_zone(level: Node2D, result: Dictionary) -> void:
 static func _setup_background(level: Node2D, data: Dictionary, result: Dictionary) -> void:
 	var world := int(data.world)
 	level.get_node("SkyLayer/SkyRect").texture = load("res://assets/backgrounds/w%d_sky.png" % world)
-	var view: Vector2 = level.get_viewport().get_visible_rect().size
+	var viewport: Viewport = level.get_viewport()
+	var view: Vector2 = viewport.get_visible_rect().size if viewport else Vector2(640, 360)
 	var pad: float = result.inset + LOOK_AHEAD
 	var layers := {"Far": [0.2, 0.1], "Mid": [0.45, 0.25], "Near": [0.7, 0.45]}
 	for layer_name in layers:

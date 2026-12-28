@@ -40,10 +40,10 @@ The game is landscape (sensor landscape), uses `TouchScreenButton` controls (lef
 | `actors/player/` | Wick: movement, health, lantern light, Flash, Hurtbox/FlashArea, camera, lantern light |
 | `actors/enemies/` | Gloomling, Thornback, Moth, Spitter, spit blob, the Umbra boss |
 | `objects/` | Pickups, checkpoint, brazier, gate, mushroom, spikes, moon platform, beacon, platforms, hazards, wind |
-| `ui/` | Title, world map, level select, HUD, pause, results, touch controls, `ui_kit.gd` styles |
+| `ui/` | Title, How to Play, world map, level select, HUD, hint banner, pause, results, touch controls, `ui_kit.gd` styles |
 | `levels/<id>.tscn` | One inherited scene per level (just sets `level_id`) |
 | `assets/` | Starter sprite sheets (`sprites/`, `ui_sprites/`), generated tiles, backgrounds, audio |
-| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn` |
+| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn`, `stomp_test.tscn` |
 | `docs/` | `architecture.md` (contracts), `level_legend.md` (map format + design rules) |
 
 ## Authoring levels
@@ -70,3 +70,10 @@ DISPLAY=:99 godot --path . res://tools/flow_test.tscn
 ```
 
 The flow test drives the real game (title → map → level select → levels → pause → results) and writes screenshots to `/tmp/wick_shots`.
+`FLOW_MOBILE=1` renders it at a phone aspect ratio (1920×864) and `WICK_MOBILE=1` switches on the touch layout (thumb pads, safe inset) on desktop.
+The stomp test drops Wick onto a Gloomling from several heights and walks into it from the side.
+
+```bash
+DISPLAY=:99 godot --path . res://tools/stomp_test.tscn
+WICK_MOBILE=1 FLOW_MOBILE=1 DISPLAY=:99 godot --path . --resolution 1920x864 res://tools/flow_test.tscn
+```
