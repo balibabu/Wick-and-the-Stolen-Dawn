@@ -84,7 +84,7 @@ DISPLAY=:99 godot --path . res://tools/flow_test.tscn
 ```
 
 The flow test drives the real game (title → map → level select → levels → pause → results) and writes screenshots to `/tmp/wick_shots`.
-`FLOW_MOBILE=1` renders it at a phone aspect ratio (1920×864) and `WICK_MOBILE=1` switches on the touch layout (thumb pads, safe inset) on desktop.
+`FLOW_MOBILE=1` renders it at a phone aspect ratio (1920×864) and `WICK_MOBILE=1` switches on the touch layout (touch buttons, safe inset) on desktop.
 The stomp test drops Wick onto a Gloomling from several heights and walks into it from the side.
 
 ```bash
