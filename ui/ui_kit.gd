@@ -146,8 +146,25 @@ static func theme() -> Theme:
 	t.set_color("font_outline_color", "CheckButton", INK)
 	t.set_icon("checked", "CheckButton", check_icon(true))
 	t.set_icon("unchecked", "CheckButton", check_icon(false))
+	var groove := flat_style(INK, CREAM, 1, Vector2(2, 3))
+	t.set_stylebox("slider", "HSlider", groove)
+	t.set_stylebox("grabber_area", "HSlider", flat_style(GOLD, GOLD, 0, Vector2(0, 3)))
+	t.set_stylebox("grabber_area_highlight", "HSlider", flat_style(ORANGE, ORANGE, 0, Vector2(0, 3)))
+	for state in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		t.set_icon(state, "HSlider", grabber_icon(GREY if state == "grabber_disabled" else GOLD if state == "grabber" else CREAM))
 	_theme = t
 	return t
+
+
+static func grabber_icon(color: Color) -> ImageTexture:
+	var size := 10
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var corner: bool = (x == 0 or x == size - 1) and (y == 0 or y == size - 1)
+			var edge: bool = x == 0 or y == 0 or x == size - 1 or y == size - 1
+			image.set_pixel(x, y, Color(0, 0, 0, 0) if corner else INK if edge else color)
+	return ImageTexture.create_from_image(image)
 
 
 static func check_icon(checked: bool) -> ImageTexture:

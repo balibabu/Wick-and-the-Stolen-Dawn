@@ -10,6 +10,8 @@ var best_stars := {}
 var best_fireflies := {}
 var music_on := true
 var sfx_on := true
+var music_volume := 0.8
+var sfx_volume := 0.9
 
 var current_level_id := "1-1"
 var selected_world := 1
@@ -123,6 +125,18 @@ func set_sfx(on: bool) -> void:
 	save_game()
 
 
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	AudioManager.refresh_settings()
+	save_game()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	AudioManager.refresh_settings()
+	save_game()
+
+
 func save_game() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "unlocked", unlocked_count)
@@ -130,6 +144,8 @@ func save_game() -> void:
 	cfg.set_value("progress", "fireflies", best_fireflies)
 	cfg.set_value("settings", "music", music_on)
 	cfg.set_value("settings", "sound", sfx_on)
+	cfg.set_value("settings", "music_volume", music_volume)
+	cfg.set_value("settings", "sound_volume", sfx_volume)
 	cfg.save(SAVE_PATH)
 
 
@@ -142,3 +158,5 @@ func load_game() -> void:
 	best_fireflies = cfg.get_value("progress", "fireflies", {})
 	music_on = bool(cfg.get_value("settings", "music", true))
 	sfx_on = bool(cfg.get_value("settings", "sound", true))
+	music_volume = clampf(float(cfg.get_value("settings", "music_volume", 0.8)), 0.0, 1.0)
+	sfx_volume = clampf(float(cfg.get_value("settings", "sound_volume", 0.9)), 0.0, 1.0)

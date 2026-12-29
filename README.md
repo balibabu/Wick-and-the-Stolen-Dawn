@@ -42,8 +42,8 @@ The game is landscape (sensor landscape), uses `TouchScreenButton` controls (lef
 | `objects/` | Pickups, checkpoint, brazier, gate, mushroom, spikes, moon platform, beacon, platforms, hazards, wind |
 | `ui/` | Title, How to Play, world map, level select, HUD, hint banner, pause, results, touch controls, `ui_kit.gd` styles |
 | `levels/<id>.tscn` | One inherited scene per level (just sets `level_id`) |
-| `assets/` | Starter sprite sheets (`sprites/`, `ui_sprites/`), generated tiles, backgrounds, audio |
-| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn`, `stomp_test.tscn` |
+| `assets/` | Starter sprite sheets (`sprites/`, `ui_sprites/`), generated tiles, backgrounds, launcher icons (`icons/`), audio (SoundFont music as `.ogg`, synthesised effects as `.wav`) |
+| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `compose_music.py` + `audio/` package (SoundFont scores, rendering, metering), `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn`, `stomp_test.tscn` |
 | `docs/` | `architecture.md` (contracts), `level_legend.md` (map format + design rules) |
 
 ## Authoring levels
@@ -61,6 +61,20 @@ python3 tools/gen_art.py
 python3 tools/gen_audio.py
 godot --headless --path . --import
 ```
+
+## Music
+
+Tracks are composed as note lists in `tools/audio/tracks.py` (chords, melody notation `E5:2 r:1 | ...`, instruments by GM program), rendered through FluidSynth with the GeneralUser GS SoundFont, then filtered, reverberated and mastered to -18 LUFS / -1.5 dBTP. Each render prints length, loudness, true peak, per-section loudness and the loop-seam check, and writes `assets/audio/music/<track>.ogg` plus the reference MIDI to `tools/audio/scores/`.
+
+```bash
+pip install numpy scipy soundfile mido pyloudnorm pedalboard
+sudo apt install fluidsynth
+curl -L -o ~/.local/soundfonts/GeneralUser-GS.sf2 https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2
+python3 tools/compose_music.py w2
+python3 tools/compose_music.py --check
+```
+
+`FLUIDSYNTH` and `SOUNDFONT` override the binary and SoundFont paths. Music and effects play on separate `Music` / `SFX` audio buses with their own volume sliders in Settings; tracks crossfade over one second.
 
 ## Automated checks
 

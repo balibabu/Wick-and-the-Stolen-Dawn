@@ -49,6 +49,20 @@ func _run() -> void:
 	if guide:
 		guide.close_guide()
 	await _wait(0.2)
+	_press("Menu/Settings")
+	await _wait(0.4)
+	await _shot("01c_settings")
+	var settings: Control = get_tree().current_scene.get_node_or_null("SettingsPopup")
+	if settings:
+		settings.get_node("Center/Panel/VBox/MusicVolume").value = 0.4
+		settings.get_node("Center/Panel/VBox/SoundVolume").value = 0.4
+	await _wait(0.3)
+	print("music bus: ", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")), " sfx bus: ", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX")))
+	settings.get_node("Center/Panel/VBox/MusicVolume").value = 0.8
+	settings.get_node("Center/Panel/VBox/SoundVolume").value = 0.9
+	var title := get_tree().current_scene
+	title.get_node("SettingsPopup/Center/Panel/VBox/Close").pressed.emit()
+	await _wait(0.3)
 	_press("Menu/Play")
 	await _wait(1.2)
 	print("after play: ", get_tree().current_scene.scene_file_path)

@@ -536,34 +536,6 @@ def music_w1():
     return finish(tr.buf, -6)
 
 
-def music_w2():
-    tr = Track(72, 8)
-    roots = [57, 52, 53, 55] * 2
-    arp = Track(72, 8)
-    for b, r in enumerate(roots):
-        for i, iv in enumerate([0, 7, 12, 15, 19, 15, 12, 7]):
-            arp.add(lead(midi(r + iv), 0.42 * tr.spb, 0.25), b * 4 + i * 0.5, 0.16)
-    melody(arp, [
-        [(0, 76, 4)],
-        [(0, 74, 4)],
-        [(0, 72, 2), (2, 69, 2)],
-        [(0, 71, 4)],
-        [(0, 76, 2), (2, 81, 2)],
-        [(0, 79, 4)],
-        [(0, 77, 2), (2, 76, 2)],
-        [(0, 74, 4)],
-    ], lambda f, d: bell(f, d), 0.3)
-    wet = echo(arp.buf, 0.625)
-    for i in range(tr.n):
-        tr.buf[i] += wet[i]
-    for b, r in enumerate(roots):
-        tr.add(bass(midi(r - 12), 3.8 * tr.spb), b * 4, 0.3)
-    chords(tr, [[57, 60, 64], [52, 55, 59], [53, 57, 60], [55, 59, 62]] * 2, lambda f, d: pad(f, d, 0.6, 0.8, 600), 0.05)
-    for beat, m in ((5.5, 88), (13.25, 84), (21.75, 91), (27.5, 86)):
-        tr.add(bell(midi(m), 0.5), beat, 0.1)
-    return finish(tr.buf, -6)
-
-
 def music_w3():
     tr = Track(120, 12)
     chords(tr, [[62, 66, 69], [61, 64, 69], [62, 66, 71], [59, 62, 67]] * 3, lambda f, d: pad(f, d, 0.08, 0.25, 1600), 0.06)
@@ -687,14 +659,15 @@ def music_boss():
     return finish(tr.buf, -6)
 
 
-MUSIC = {"title": music_title, "w1": music_w1, "w2": music_w2, "w3": music_w3, "w4": music_w4, "w5": music_w5, "boss": music_boss}
+MUSIC = {"title": music_title, "w1": music_w1, "w3": music_w3, "w4": music_w4, "w5": music_w5, "boss": music_boss}
 
 
 def main():
     for name in sorted(SFX):
         write_wav(os.path.join(SFX_DIR, name + ".wav"), fade_tail(finish(SFX[name](), -3)))
     for name, fn in MUSIC.items():
-        write_wav(os.path.join(MUSIC_DIR, name + ".wav"), fn())
+        if not os.path.exists(os.path.join(MUSIC_DIR, name + ".ogg")):
+            write_wav(os.path.join(MUSIC_DIR, name + ".wav"), fn())
 
 
 if __name__ == "__main__":
