@@ -43,7 +43,7 @@ The game is landscape (sensor landscape), uses `TouchScreenButton` controls (lef
 | `ui/` | Title, How to Play, world map, level select, HUD, hint banner, pause, results, touch controls, `ui_kit.gd` styles |
 | `levels/<id>.tscn` | One inherited scene per level (just sets `level_id`) |
 | `assets/` | Starter sprite sheets (`sprites/`, `ui_sprites/`), generated tiles, backgrounds, launcher icons (`icons/`), audio (SoundFont music as `.ogg`, synthesised effects as `.wav`) |
-| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI art — deterministic), `gen_audio.py`, `compose_music.py` + `audio/` package (SoundFont scores, rendering, metering), `validate_levels.gd`, `smoke_test.tscn`, `flow_test.tscn`, `stomp_test.tscn` |
+| `tools/` | `gen_art.py` + `art/` package (tiles, backgrounds, UI and object art — deterministic), `gen_audio.py`, `compose_music.py` + `audio/` package (SoundFont scores, rendering, metering), `validate_levels.gd` + `level_audit.gd`, `smoke_test.tscn`, `flow_test.tscn`, `stomp_test.tscn` |
 | `docs/` | `architecture.md` (contracts), `level_legend.md` (map format + design rules) |
 
 ## Authoring levels
@@ -53,6 +53,8 @@ Levels are ASCII maps, one character per 32 px tile — see `docs/level_legend.m
 ```bash
 godot --headless --path . -s tools/validate_levels.gd
 ```
+
+Besides the structural checks, `tools/level_audit.gd` simulates Wick with the real physics constants (tile collision, jump arcs, ice, mushroom and moth bounces, updrafts, gusts, conveyors, one-way and moving platforms, lifts, key gates, braziers) and explores every level from the start. It fails the run when the beacon, any star shard, heart, key, firefly or checkpoint cannot be collected, or when a gate or brazier can never be opened, and warns about cells that need an edge-of-tile takeoff. The full pass takes about five minutes.
 
 ## Regenerating art and audio
 

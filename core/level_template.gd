@@ -22,6 +22,8 @@ var _finished := false
 var _spawn := Vector2.ZERO
 var _built := {}
 var _ambient: CPUParticles2D
+var _hint_banner: CanvasLayer
+var _hints_shown := {}
 
 
 func _ready() -> void:
@@ -69,10 +71,12 @@ func _spawn_ui() -> void:
 	hud.bind(player)
 	add_child(load(TOUCH_SCENE).instantiate())
 	var hints: Array = Mechanics.introduced_in(info)
+	_hint_banner = load(HINT_SCENE).instantiate()
+	add_child(_hint_banner)
+	for key in hints:
+		_hints_shown[key] = true
 	if not hints.is_empty():
-		var banner: CanvasLayer = load(HINT_SCENE).instantiate()
-		add_child(banner)
-		banner.show_hints(hints, int(info.world))
+		_hint_banner.show_hints(hints, int(info.world))
 	pause_menu = load(PAUSE_SCENE).instantiate()
 	add_child(pause_menu)
 	pause_menu.restart_requested.connect(_on_restart_requested)
@@ -203,3 +207,10 @@ func _on_restart_requested() -> void:
 func _on_menu_requested() -> void:
 	GameManager.selected_world = int(info.world)
 	SceneChanger.change_scene(LEVEL_SELECT_SCENE)
+
+
+func show_hint(key: String) -> void:
+	if _hints_shown.has(key) or not is_instance_valid(_hint_banner):
+		return
+	_hints_shown[key] = true
+	_hint_banner.show_hint(key, int(info.world))

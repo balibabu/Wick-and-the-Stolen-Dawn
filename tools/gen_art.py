@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from art.tiles import tileset
 from art.backgrounds import generate_backgrounds
 from art.ui_art import panel_button, title_bg, world_map
+from art.objects_art import gate_brazier
 from art.common import ASSETS, ROOT, save_png
 
 
@@ -20,6 +21,7 @@ def main():
     for world in range(1, 6):
         save_png(tileset(world), os.path.join(ASSETS, "tiles", "w%d.png" % world))
     generate_backgrounds()
+    gate_brazier()
 
 
 

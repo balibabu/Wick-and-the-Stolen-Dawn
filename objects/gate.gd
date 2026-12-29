@@ -25,7 +25,7 @@ func _ready() -> void:
 	rect.size = Vector2(8, height)
 	_shape.shape = rect
 	_shape.position = Vector2(0, -height / 2.0)
-	_sprite.sprite_frames = SpriteLib.frames("gate")
+	_sprite.sprite_frames = SpriteLib.frames("gate" if needs_key else "gate_brazier")
 	_sprite.scale = Vector2(1, height / FRAME_HEIGHT)
 	_sprite.offset = Vector2(0, -FRAME_HEIGHT / 2.0)
 	_sprite.play("closed")

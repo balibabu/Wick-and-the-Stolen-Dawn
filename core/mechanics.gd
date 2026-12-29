@@ -17,7 +17,7 @@ const HINTS := {
 	"E": {"prio": 6, "title": "Elevator", "text": "Light its brazier to raise it", "action": "flash", "icon": "tile:ONEWAY"},
 	"D": {"prio": 7, "title": "Locked gate", "text": "Find the key", "icon": "sheet:gate:closed"},
 	"K": {"prio": 7, "title": "Key", "text": "Opens a locked gate", "icon": "item:key"},
-	"G": {"prio": 7, "title": "Gate", "text": "Opens when a brazier is lit", "icon": "sheet:gate:closed"},
+	"G": {"prio": 7, "title": "Gate", "text": "Opens when a brazier is lit", "icon": "sheet:gate_brazier:closed"},
 	"C": {"prio": 8, "title": "Checkpoint", "text": "Touch the lamp to save your spot", "icon": "sheet:checkpoint:lit"},
 	"M": {"prio": 9, "title": "Crumbling ledge", "text": "Falls soon after you land", "icon": "tile:CRUMBLE"},
 	"V": {"prio": 9, "title": "Vanishing brick", "text": "Blinks on and off, time your jump", "icon": "tile:VANISH"},

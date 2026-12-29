@@ -48,6 +48,10 @@ func _ready() -> void:
 	row.add_child(_action)
 
 
+func show_hint(key: String, world: int) -> void:
+	show_hints([key], world)
+
+
 func show_hints(keys: Array, world: int) -> void:
 	for key in keys:
 		_queue.append(key)

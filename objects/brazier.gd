@@ -3,6 +3,8 @@ extends Area2D
 const Util := preload("res://objects/object_util.gd")
 const GROUP := "ordered_braziers"
 const FLAME_OFFSET := Vector2(0, -24)
+const HINT_RANGE := 112.0
+const WARM := Color(1.0, 0.68, 0.42)
 
 @export var target: Node = null
 @export var order := 0
@@ -10,6 +12,8 @@ const FLAME_OFFSET := Vector2(0, -24)
 var lit := false
 var _sprite: AnimatedSprite2D
 var _glow: PointLight2D
+var _hinted := false
+var _time := 0.0
 
 
 func _ready() -> void:
@@ -40,14 +44,33 @@ func on_flashed() -> void:
 			_notify_target(brazier)
 
 
+func _physics_process(delta: float) -> void:
+	if lit:
+		return
+	_time += delta
+	_sprite.modulate = Color.WHITE.lerp(WARM, 0.5 + 0.5 * sin(_time * 3.0))
+	if _hinted:
+		return
+	var level := get_tree().current_scene
+	if level == null or not level.has_method("show_hint"):
+		_hinted = true
+		return
+	var player: Variant = level.get("player")
+	if player is Node2D and player.global_position.distance_to(global_position) <= HINT_RANGE:
+		_hinted = true
+		level.show_hint("R" if order == 0 else "1")
+
+
 func reset() -> void:
 	lit = false
 	_sprite.play("unlit")
+	_sprite.modulate = Color.WHITE
 	_glow.enabled = false
 
 
 func _light_up() -> void:
 	lit = true
+	_sprite.modulate = Color.WHITE
 	_sprite.play("lit")
 	_glow.enabled = Util.is_dark()
 	AudioManager.play_sfx("gate")

@@ -101,6 +101,10 @@ const SHEETS := {
 		"path": SPRITES + "objects/gate.png", "size": Vector2i(32, 64),
 		"anims": {"closed": {"frames": [0], "fps": 8, "loop": false}, "open": {"frames": [0, 1, 2, 3], "fps": 10, "loop": false}},
 	},
+	"gate_brazier": {
+		"path": SPRITES + "objects/gate_brazier.png", "size": Vector2i(32, 64),
+		"anims": {"closed": {"frames": [0], "fps": 8, "loop": false}, "open": {"frames": [0, 1, 2, 3], "fps": 10, "loop": false}},
+	},
 	"beacon": {
 		"path": SPRITES + "objects/beacon.png", "size": Vector2i(64, 64),
 		"anims": {"unlit": {"frames": [0], "fps": 8, "loop": false}, "lit": {"frames": [1, 2, 3], "fps": 8, "loop": true}},

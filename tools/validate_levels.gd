@@ -72,7 +72,8 @@ func _reach(info: Dictionary, rows: Array, tag: String) -> void:
 	for entry in result.unlit_or_closed:
 		var kind: String = {"R": "brazier", "G": "gate", "D": "locked gate", "1": "brazier", "2": "brazier", "3": "brazier", "4": "brazier"}[entry[0]]
 		_check(false, tag, "%s %s is never %s" % [kind, entry.substr(1), "lit" if kind == "brazier" else "opened"])
-	_warn(result.tight == 0, tag, "%d cells need an edge-of-tile takeoff" % result.tight)
+	if result.tight > 0:
+		_warn(tag, "%d cells need an edge-of-tile takeoff" % result.tight)
 	print("INFO  %s: %d standing cells reachable" % [tag, result.reachable])
 
 
