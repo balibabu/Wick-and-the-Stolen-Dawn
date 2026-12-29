@@ -20,8 +20,11 @@ const CONVEYOR := 60.0
 const HALF_W := 7.0
 const HEIGHT := 22.0
 const FLASH_RANGE := 96.0
+const LEDGE_MARGIN := 6.0
+const EDGE_TAKEOFF := 18.0
+const MOTH_REACH := 24.0
 const LIFT := 3
-const MAX_TIME := 3.0
+const MAX_TIME := 7.0
 const BLOCK := "#I<>"
 const ONE_WAY := "=MV"
 const ITEMS := "*HKCf"
@@ -39,7 +42,6 @@ var gate_cells := {}
 var items := {}
 var moths: Array[Vector2] = []
 var start := Vector2i.ZERO
-var standing_total := 0
 
 
 func audit(info: Dictionary) -> Dictionary:
@@ -70,7 +72,6 @@ func _setup(info: Dictionary) -> void:
 	gate_cells.clear()
 	items.clear()
 	moths.clear()
-	standing_total = 0
 	for y in h:
 		for x in w:
 			var ch := grid[y][x]
@@ -91,10 +92,6 @@ func _setup(info: Dictionary) -> void:
 					moths.append(Vector2(x * TILE + 16, y * TILE + 16))
 			if ITEMS.contains(ch):
 				items[cell] = ch
-	for y in h:
-		for x in w:
-			if _is_standing(x, y):
-				standing_total += 1
 
 
 func _apply_progress(touched: Dictionary) -> bool:
@@ -109,7 +106,7 @@ func _apply_progress(touched: Dictionary) -> bool:
 			unlocked += 1
 	if keys > unlocked:
 		for cell in gate_cells:
-			if gate_cells[cell] == "D" and not opened.has(cell):
+			if gate_cells[cell] == "D" and not opened.has(cell) and touched.has(cell):
 				_open_gate(cell)
 				return true
 	for cell in braziers:
@@ -153,7 +150,7 @@ func _target_of(brazier: Vector2i) -> Vector2i:
 	var best_dist := INF
 	var bx := brazier.x * TILE + 16
 	for cell in gate_cells:
-		if cell.y > 0 and gate_cells.has(cell + Vector2i(0, -1)):
+		if gate_cells[cell] == "D" or (cell.y > 0 and gate_cells.has(cell + Vector2i(0, -1))):
 			continue
 		var dist: float = abs(cell.x * TILE - bx) + abs(cell.y - brazier.y) * TILE * 0.25
 		if cell.x * TILE >= bx - TILE / 2.0 and dist < best_dist:
@@ -188,12 +185,16 @@ func _report(explored: Dictionary) -> Dictionary:
 	for cell in gate_cells:
 		if not opened.has(cell) and not touched.has(cell + Vector2i(0, 1)) and not touched.has(cell):
 			unlocked.append("%s(%d,%d)" % [gate_cells[cell], cell.x, cell.y])
+	var tight_cells := 0
+	for cell in explored.tight:
+		if explored.tight[cell]:
+			tight_cells += 1
 	return {
 		"beacon": touched.has(_beacon()),
 		"lost": lost,
 		"unlit_or_closed": unlocked,
 		"reachable": explored.visited.size(),
-		"standing": standing_total,
+		"tight": tight_cells,
 	}
 
 
@@ -206,38 +207,56 @@ func _beacon() -> Vector2i:
 
 
 func _explore() -> Dictionary:
-	var visited := {start: true}
+	var visited := {start: false}
 	var queue: Array[Vector2i] = [start]
 	var touched := {}
+	var tight := {}
 	while not queue.is_empty():
 		var cell: Vector2i = queue.pop_back()
 		var feet := Vector2(cell.x * TILE + 16.0, (cell.y + 1) * TILE)
 		for attempt in _attempts(cell):
-			var result := _simulate(feet, attempt[0], attempt[1], attempt[2])
+			var takeoff := feet
+			var edge: bool = attempt[2] == 4
+			if edge:
+				takeoff.x += attempt[1] * EDGE_TAKEOFF
+			var result := _simulate(takeoff, attempt[0], attempt[1], attempt[2])
 			touched.merge(result.touched)
-			var landed: Vector2i = result.landed
-			if landed.x >= 0 and not visited.has(landed):
-				visited[landed] = true
-				queue.append(landed)
+			for landed in result.landed:
+				if not visited.has(landed) or (visited[landed] and not edge):
+					visited[landed] = edge
+					if _is_standing(landed.x, landed.y) and (not tight.has(landed) or not edge):
+						tight[landed] = edge
+					queue.append(landed)
 		for ride in _rides(cell):
 			if not visited.has(ride):
 				visited[ride] = true
 				queue.append(ride)
-	return {"visited": visited, "touched": touched}
+	return {"visited": visited, "touched": touched, "tight": tight}
 
 
 func _attempts(cell: Vector2i) -> Array:
 	var result := []
 	for dir in [-1, 1]:
-		result.append([Vector2.ZERO, dir, false])
+		result.append([Vector2.ZERO, dir, 0])
+	for dir in [-1, 1]:
+		if _ch(cell.x + dir, cell.y) == "Y":
+			for mode in [1, 2]:
+				result.append([Vector2.ZERO, dir, mode])
+	for moth in moths:
+		var mx := int(moth.x / TILE)
+		var my := int(moth.y / TILE)
+		if absi(mx - cell.x) > 2 or my < cell.y - 1 or my > cell.y:
+			continue
+		for mode in [1, 2]:
+			result.append([Vector2.ZERO, 0, mode])
+			result.append([Vector2(signf(mx - cell.x) * RUN, -JUMP), int(signf(mx - cell.x)), mode])
 	for dir in [-1, 0, 1]:
-		var speeds := [0.0]
-		if dir != 0 and _is_standing(cell.x - dir, cell.y):
-			speeds.append(RUN)
-		for speed in speeds:
-			result.append([Vector2(dir * speed, -JUMP), dir, false])
-			if dir == 0:
-				result.append([Vector2.ZERO, 0, true])
+		result.append([Vector2.ZERO, dir, 0])
+		if dir == 0:
+			result.append([Vector2.ZERO, 0, 3])
+			continue
+		result.append([Vector2(dir * RUN, -JUMP), dir, 0])
+		result.append([Vector2(dir * RUN, -JUMP), dir, 4])
 	return result
 
 
@@ -256,18 +275,21 @@ func _rides(cell: Vector2i) -> Array:
 	return result
 
 
-func _simulate(feet: Vector2, velocity: Vector2, dir: int, hop: bool) -> Dictionary:
+func _simulate(feet: Vector2, velocity: Vector2, dir: int, mode: int) -> Dictionary:
 	var pos := feet
 	var vel := velocity
 	var on_floor := vel.y >= 0.0
 	if not on_floor:
 		pos.y -= 1.0
 	var touched := {}
-	var released := not hop
+	var landings: Array[Vector2i] = []
+	var released := mode != 3
+	var riding := false
+	var exit := 0
+	if mode == 1 or mode == 2:
+		exit = -1 if mode == 1 else 1
 	var t := 0.0
-	var landed := Vector2i(-1, -1)
-	if on_floor:
-		_touch(touched, pos)
+	_touch(touched, pos)
 	while t < MAX_TIME:
 		var on_ice := on_floor and _feet_kind(pos) == "I"
 		var accel := (ICE_ACCEL if on_ice else ACCEL) if dir != 0 else (ICE_FRICTION if on_ice else FRICTION)
@@ -278,22 +300,34 @@ func _simulate(feet: Vector2, velocity: Vector2, dir: int, hop: bool) -> Diction
 			vel.y *= HOP
 			released = true
 		var extra := Vector2.ZERO
-		var hits := _cells(pos, 0.0)
-		for cell in hits:
-			match _ch(cell.x, cell.y):
-				"Y":
-					vel.y = minf(vel.y, -UPDRAFT)
-				"k":
-					extra.x += WIND
-				"q":
-					extra.x -= WIND
-				"L", "W":
-					return {"landed": landed, "touched": touched, "dead": true}
-				"^":
-					if pos.y > cell.y * TILE + 22.0:
-						return {"landed": landed, "touched": touched, "dead": true}
+		var x0 := maxi(0, int(floor((pos.x - HALF_W) / TILE)))
+		var x1 := mini(w - 1, int(floor((pos.x + HALF_W) / TILE)))
+		var y0 := maxi(0, int(floor((pos.y - HEIGHT) / TILE)))
+		var y1 := mini(h - 1, int(floor(pos.y / TILE)))
+		var in_draft := false
+		for cy in range(y0, y1 + 1):
+			for cx in range(x0, x1 + 1):
+				match grid[cy][cx]:
+					"Y":
+						in_draft = true
+						vel.y = minf(vel.y, -UPDRAFT)
+					"k":
+						extra.x += WIND
+					"q":
+						extra.x -= WIND
+					"L", "W":
+						return {"landed": landings, "touched": touched}
+					"^":
+						if pos.y > cy * TILE + 22.0:
+							return {"landed": landings, "touched": touched}
+		if exit != 0:
+			if in_draft:
+				riding = true
+				dir = 0
+			elif riding:
+				dir = exit
 		if on_floor:
-			match _ch(int(pos.x / TILE), int(pos.y / TILE)):
+			match _feet_kind(pos):
 				">":
 					extra.x += CONVEYOR
 				"<":
@@ -330,24 +364,30 @@ func _simulate(feet: Vector2, velocity: Vector2, dir: int, hop: bool) -> Diction
 					pos.y = new_y
 			if not on_floor and vel.y > 0.0:
 				for moth in moths:
-					if absf(pos.x - moth.x) < HALF_W + 8.0 and pos.y >= moth.y - 2.0 and previous < moth.y + 10.0:
+					if absf(pos.x - moth.x) < MOTH_REACH and pos.y >= moth.y - 2.0 and previous < moth.y + 10.0:
 						vel.y = -MOTH
 						touched[Vector2i(int(moth.x / TILE), int(moth.y / TILE))] = true
+						if exit != 0:
+							dir = exit
 						break
 		pos += extra * DT
-		for cell in _cells(pos, 0.0):
-			if _ch(cell.x, cell.y) == "x" and absf(pos.x - (cell.x * TILE + 16)) < HALF_W + 6.0 and pos.y > cell.y * TILE + 4.0:
-				vel.y = -MUSHROOM
-				on_floor = false
-				touched[cell] = true
+		for cy in range(y0, y1 + 1):
+			for cx in range(x0, x1 + 1):
+				if _ch(cx, cy) == "x" and absf(pos.x - (cx * TILE + 16)) < HALF_W + 6.0 and pos.y > cy * TILE + 4.0:
+					vel.y = -MUSHROOM
+					on_floor = false
+					touched[Vector2i(cx, cy)] = true
 		if pos.y > (h + 2) * TILE:
 			break
 		_touch(touched, pos)
 		t += DT
-		if on_floor and t > 0.05:
-			landed = Vector2i(int(floor(pos.x / TILE)), int(floor((pos.y - 1.0) / TILE)))
-			break
-	return {"landed": landed, "touched": touched, "dead": false}
+		var cell := Vector2i(int(floor(pos.x / TILE)), int(floor((pos.y - 1.0) / TILE)))
+		if on_floor:
+			if landings.is_empty() or landings[landings.size() - 1] != cell:
+				landings.append(cell)
+			if vel.x == 0.0:
+				break
+	return {"landed": landings, "touched": touched}
 
 
 func _touch(touched: Dictionary, pos: Vector2) -> void:
@@ -377,7 +417,7 @@ func _hits_block(x: float, feet: float) -> bool:
 	var x0 := int(floor((x - HALF_W) / TILE))
 	var x1 := int(floor((x + HALF_W) / TILE))
 	var y0 := int(floor((feet - HEIGHT) / TILE))
-	var y1 := int(floor((feet - 0.01) / TILE))
+	var y1 := int(floor((feet - LEDGE_MARGIN) / TILE))
 	for cy in range(y0, y1 + 1):
 		for cx in range(x0, x1 + 1):
 			if _blocked(cx, cy):
@@ -389,7 +429,7 @@ func _blocked_columns(x: float, feet: float) -> Array:
 	var x0 := int(floor((x - HALF_W) / TILE))
 	var x1 := int(floor((x + HALF_W) / TILE))
 	var y0 := int(floor((feet - HEIGHT) / TILE))
-	var y1 := int(floor((feet - 0.01) / TILE))
+	var y1 := int(floor((feet - LEDGE_MARGIN) / TILE))
 	var lo := x1
 	var hi := x0
 	for cy in range(y0, y1 + 1):

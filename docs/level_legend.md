@@ -42,8 +42,8 @@ One character = one 32 px tile. Rows may have different lengths (the builder pad
 | `g` `t` `h` `s` | Gloomling, Thornback, Moth, Spitter | cell centre, stands on the floor below |
 | `x` | bounce mushroom (520 px/s) | cell centre, stands on the floor below |
 | `o` | moon platform (solid for 4 s after a Flash) | collision at the top of this cell |
-| `R` | brazier (Flash lights it → opens the nearest gate/elevator to its right) | cell bottom |
-| `1` `2` `3` `4` | ordered braziers (light in this order; wrong order resets all; all open the nearest gate to the right) | cell bottom |
+| `R` | brazier (Flash lights it → opens the nearest `G` gate or `E` elevator to its right; never a `D` key gate) | cell bottom |
+| `1` `2` `3` `4` | ordered braziers (light in this order; wrong order resets all; once all are lit each opens its nearest `G` gate / `E` elevator to the right) | cell bottom |
 | `G` | gate, 2 tiles tall, bottom on this cell's floor (stacked `G`s merge) | cell bottom |
 | `D` | locked gate (needs a key; same geometry as `G`) | cell bottom |
 | `m` | moving platform, horizontal, travels 3 tiles right and back | cell centre |
